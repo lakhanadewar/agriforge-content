@@ -2,9 +2,24 @@
   "version": 2,
   "cleanUrls": false,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/status.json" }
+  ],
   "headers": [
     {
       "source": "/xml/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/status.json",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
       ]

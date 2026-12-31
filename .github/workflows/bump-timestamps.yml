@@ -44,9 +44,11 @@ jobs:
             echo "Updated xml/${base}timestamp.txt -> $now"
           done
 
+          node update-status.mjs
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add xml/*timestamp.txt
+          git add xml/*timestamp.txt status.json
           git diff --cached --quiet && exit 0
           git commit -m "chore: bump XML timestamps [skip ci]"
           git push

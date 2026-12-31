@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { updateStatus } from './update-status.mjs';
 
 const repoDir = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -73,6 +74,9 @@ if (fs.existsSync(mediaSrc)) {
   }
 }
 
+// Keep the root status.json in sync with the newest XML timestamp.
+updateStatus();
+
 if (!changed.length && !mediaCopied) {
   console.log('Nothing changed.');
   process.exit(0);
@@ -84,7 +88,7 @@ if (!push) {
 }
 
 const git = (...a) => execFileSync('git', a, { cwd: repoDir, stdio: 'inherit' });
-git('add', 'xml', 'media-uploader');
+git('add', 'xml', 'media-uploader', 'status.json');
 git('commit', '-m', `content: sync from local admin panel (${now})`);
 git('push', 'origin', 'main');
 console.log('Pushed. Vercel will deploy automatically.');
