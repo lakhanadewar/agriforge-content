@@ -1,6 +1,13 @@
 # AgriForge content
 
-Static content served to the AgriForge Android app. Hosted on Vercel (custom domain), source in this repo.
+Static content served to the AgriForge Android app. Hosted on Vercel, source in this repo.
+
+## Domains
+
+- Primary: `https://content.agriengg.tech` (custom domain in Vercel)
+- Backup: `https://agriforge-content.vercel.app` (Vercel default domain — always available)
+
+The Android app tries the primary first and automatically falls back to the backup for both XML and images if the primary is unreachable (e.g. the custom domain expires). Both domains serve the same deployment, so no extra work is needed to keep the backup in sync.
 
 ## Pipeline
 
