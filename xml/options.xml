@@ -1,0 +1,1 @@
+<app theme="Theme1">    <theme>Menu3</theme>    <app-name>Quantum Online</app-name>    <enable-theory>true</enable-theory>    <enable-tests>true</enable-tests>    <enable-support>true</enable-support>    <enable-appname>true</enable-appname>    <enable-tabs>true</enable-tabs>    <enable-ads>false</enable-ads>    <time-between-ads>5</time-between-ads></app>

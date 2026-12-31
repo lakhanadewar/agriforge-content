@@ -1,0 +1,52 @@
+name: Bump XML timestamps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'xml/*.xml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update timestamp files for changed XML
+        run: |
+          set -e
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            changed=$(ls xml/*.xml)
+          else
+            before="${{ github.event.before }}"
+            if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+              changed=$(ls xml/*.xml)
+            else
+              changed=$(git diff --name-only "$before" "${{ github.sha }}" -- 'xml/*.xml' || true)
+            fi
+          fi
+
+          if [ -z "$changed" ]; then
+            echo "No XML files changed."
+            exit 0
+          fi
+
+          now=$(date -u +"%Y-%m-%d %H:%M:%S")
+          for f in $changed; do
+            base=$(basename "$f" .xml)
+            echo "$now" > "xml/${base}timestamp.txt"
+            echo "Updated xml/${base}timestamp.txt -> $now"
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xml/*timestamp.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: bump XML timestamps [skip ci]"
+          git push
