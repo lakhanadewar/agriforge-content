@@ -1,22 +1,33 @@
 # AgriForge content
 
-Static content served to the AgriForge Android app via GitHub Pages.
+Static content served to the AgriForge Android app. Hosted on Vercel (custom domain), source in this repo.
+
+## Pipeline
+
+1. Edit content in the local PHP admin panel (`Project/backend`, `php artisan serve`).
+   It writes `Project/backend/public/xml/*.xml` and uploads images to `Project/backend/public/media-uploader/`.
+2. Sync into this repo (rewrites image URLs to the production domain, bumps timestamps, commits, pushes):
+
+   ```sh
+   cd agriforge-content
+   node sync-content.mjs --base=https://<your-custom-domain> --push
+   ```
+
+   Or set `PROD_BASE` in the environment instead of `--base`.
+3. GitHub push triggers a Vercel deployment automatically.
+4. The Android app fetches `<hostname>/xml/<file>` and re-downloads when the matching `*timestamp.txt` is newer.
+
+## Files
 
 - `xml/chapters.xml`, `xml/quizzes.xml`, `xml/options.xml`, `xml/about.xml` — app content
-- `xml/*timestamp.txt` — bumped automatically by the workflow when the matching XML changes
+- `xml/*timestamp.txt` — bumped by `sync-content.mjs` (and by the `Bump XML timestamps` workflow on manual XML edits)
 - `media-uploader/` — images referenced by the XML files
+- `vercel.json` — static hosting config (no build; XML served with no-cache headers)
 
-## URLs
+## URLs (after custom domain is attached)
 
-- `https://lakhanadewar.github.io/agriforge-content/xml/chapters.xml`
-- `https://lakhanadewar.github.io/agriforge-content/xml/chapterstimestamp.txt`
+- `https://<your-custom-domain>/xml/chapters.xml`
+- `https://<your-custom-domain>/xml/chapterstimestamp.txt`
 - (same pattern for `quizzes`, `options`, `about`)
 
-## Updating content
-
-1. Edit the XML (and add any images to `media-uploader/`).
-2. Commit and push to `main`.
-3. The `Bump XML timestamps` workflow rewrites the matching `*timestamp.txt` with the current UTC time, so installed apps re-download the changed XML on next launch.
-4. GitHub Pages publishes the change (usually within a minute).
-
-Image URLs inside the XML must point at `https://lakhanadewar.github.io/agriforge-content/media-uploader/<file>`.
+Image URLs inside the XML must point at `https://<your-custom-domain>/media-uploader/<file>` — `sync-content.mjs` rewrites them automatically.
